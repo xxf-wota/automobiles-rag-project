@@ -48,8 +48,14 @@ def get_current_user(request: Request):
             detail="Token无效或已过期"
         )
 
-    # 刷新会话
-    SessionUtil.refresh_session(session_id)
+    # 这里**不做**"滑动续期"（每次请求把会话过期时间往后推）。
+    # 曾经有过一版：每次请求都调 SessionUtil.refresh_session() 去推 Redis 的 TTL，
+    # 但 JWT 的 exp 是登录时写死在 token 里的，推不动它 —— 两边时长又恰好都是 30 分钟，
+    # 结果是第 30 分钟 Redis 还活着、token 已经过期，用户照样被踢，
+    # 只是错误信息从"会话已过期"变成了"Token无效或已过期"。
+    # 半对的滑动续期比没有更糟：它让人以为会话在延长。
+    # 要做对，得让过期时间只有一个来源（要么不用 JWT 的 exp、只认 Redis TTL，
+    # 要么刷新时重新签发 token）。这个项目不需要 30 分钟以上的会话，所以直接不续。
 
     # hgetall 返回的 user_id 是字符串，转回 int，保证与数据库类型一致
     user_id = int(session_data.get("user_id"))

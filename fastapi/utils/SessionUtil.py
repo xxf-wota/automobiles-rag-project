@@ -42,9 +42,9 @@ def delete_session(session_id: str) -> None:
     conn.delete(session_id)
     RedisUtil.close_redis_conn(conn)
 
-def refresh_session(session_id: str) -> None:
-    """刷新session过期时间"""
-    conn = RedisUtil.get_redis_conn()
-    conn.expire(session_id, SESSTION_EXPIRE) # 刷新过期时间
-    RedisUtil.close_redis_conn(conn)
+# 没有 refresh_session：会话的过期时间从登录那一刻算起，30 分钟内有效，不因访问而延长。
+# 曾经有过一版做"滑动续期"，但 JWT 的 exp 写在 token 里、Redis 的 TTL 推不动它，
+# 两者时长又恰好相同，结果只是每次请求多一次写操作，用户还是第 30 分钟被踢。
+# 要做对，得让过期时间只有一个来源；这个项目不需要更长的会话，所以直接不续。
+# 详细说明见 utils/RolePermission.py 里 get_current_user 的注释。
 
