@@ -21,16 +21,12 @@ automobiles_rag_project/
 │   ├── users/                  # 用户模块（注册、登录、封禁管理）
 │   ├── utils/                  # 工具类（JWT、权限控制、Session）
 │   ├── main.py                 # 应用入口
-│   ├── .env                    # 环境变量（本地开发）
-│   ├── .env.docker             # 环境变量（Docker 部署）
-│   ├── dockerfile              # 后端 Dockerfile
 │   └── requirements.txt        # Python 依赖
 ├── rag_app/                    # 前端服务（Vue3 + Vite + Element Plus）
 │   ├── src/                    # 前端源码
 │   ├── dist/                   # 构建产物
-│   ├── Dockerfile              # 前端 Dockerfile（多阶段构建 + Nginx）
-│   ├── nginx.conf              # Nginx 配置
 │   └── package.json            # Node.js 依赖
+├── .env.example               # 后端环境变量模板
 └── README.md
 ```
 
@@ -62,7 +58,6 @@ automobiles_rag_project/
 | 路由 | Vue Router 4 |
 | Markdown 渲染 | marked + DOMPurify |
 | HTTP 客户端 | Axios |
-| 静态服务 | Nginx（Docker 多阶段构建） |
 
 ## 核心功能
 
@@ -132,10 +127,10 @@ pip install -r requirements.txt
 
 #### 配置环境变量
 
-复制 `.env` 文件并根据实际环境修改配置：
+在 `fastapi/` 下复制环境变量模板，再按实际环境填写 `.env`：
 
 ```bash
-cp .env .env.local
+cp ../.env.example .env
 ```
 
 主要配置项说明：
@@ -206,27 +201,7 @@ npm run build
 
 ## Docker 部署
 
-### 后端
-
-```bash
-cd fastapi
-docker build -f dockerfile -t rag-server .
-
-docker run -d --name rag-server --gpus all -p 8000:8000 \
-  --env-file .env.docker \
-  -v /path/to/paraphrase-multilingual-MiniLM-L12-v2:/app/models/embedding:ro \
-  -v /path/to/bge-reranker-large-v1:/app/models/reranker:ro \
-  -v /path/to/automobiles_chroma:/app/models/chroma \
-  rag-server
-```
-
-### 前端
-
-```bash
-cd rag_app
-docker build -t rag-app .
-docker run -d --name rag-app -p 8080:8080 rag-app
-```
+当前仓库未提供 Dockerfile、Compose 配置或前端 Nginx 配置。运行项目请使用上文的本地启动步骤。
 
 ## API 接口概览
 
